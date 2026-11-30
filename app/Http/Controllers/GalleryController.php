@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Gallery\DeleteGalleryFanArt;
+use App\Actions\Gallery\StoreGalleryFanArt;
+use App\Actions\Gallery\UpdateGalleryFanArt;
 use App\Http\Requests\StoreGalleryRequest;
 use App\Http\Requests\UpdateGalleryRequest;
 use App\Models\Gallery;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class GalleryController extends Controller
 {
@@ -17,7 +22,7 @@ class GalleryController extends Controller
         $fanArt = Gallery::query()
             ->with('user')
             ->latest()
-            ->paginate(12);
+            ->paginate(8);
 
         return view('pages.Gallery.index', compact('fanArt'));
     }
@@ -33,9 +38,17 @@ class GalleryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreGalleryRequest $request)
+    public function store(StoreGalleryRequest $request, StoreGalleryFanArt $storeGalleryFanArt): RedirectResponse
     {
-        //
+        $storeGalleryFanArt(
+            $request->user(),
+            $request->file('image'),
+            $request->string('title')->toString(),
+        );
+
+        return redirect()
+            ->route('gallery.mine')
+            ->with('fan-art-uploaded', true);
     }
 
     /**
@@ -57,16 +70,35 @@ class GalleryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateGalleryRequest $request, Gallery $gallery)
-    {
-        //
+    public function update(
+        UpdateGalleryRequest $request,
+        Gallery $gallery,
+        UpdateGalleryFanArt $updateGalleryFanArt,
+    ): RedirectResponse {
+        $updateGalleryFanArt(
+            $gallery,
+            $request->string('title')->toString(),
+        );
+
+        return redirect()
+            ->route('gallery.mine')
+            ->with('fan-art-updated', true);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Gallery $gallery)
-    {
-        //
+    public function destroy(
+        Request $request,
+        Gallery $gallery,
+        DeleteGalleryFanArt $deleteGalleryFanArt,
+    ): RedirectResponse {
+        abort_unless($request->user()->can('delete', $gallery), 403);
+
+        $deleteGalleryFanArt($gallery);
+
+        return redirect()
+            ->route('gallery.mine')
+            ->with('fan-art-deleted', true);
     }
 }

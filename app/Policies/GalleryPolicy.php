@@ -12,7 +12,7 @@ class GalleryPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -20,7 +20,7 @@ class GalleryPolicy
      */
     public function view(User $user, Gallery $gallery): bool
     {
-        return false;
+        return $user->id === $gallery->user_id || $user->isSuperAdmin();
     }
 
     /**
@@ -28,7 +28,7 @@ class GalleryPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -36,7 +36,7 @@ class GalleryPolicy
      */
     public function update(User $user, Gallery $gallery): bool
     {
-        return false;
+        return $user->id === $gallery->user_id || $user->isSuperAdmin();
     }
 
     /**
@@ -44,7 +44,7 @@ class GalleryPolicy
      */
     public function delete(User $user, Gallery $gallery): bool
     {
-        return false;
+        return $user->id === $gallery->user_id || $user->isSuperAdmin();
     }
 
     /**
@@ -52,7 +52,7 @@ class GalleryPolicy
      */
     public function restore(User $user, Gallery $gallery): bool
     {
-        return false;
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -60,6 +60,6 @@ class GalleryPolicy
      */
     public function forceDelete(User $user, Gallery $gallery): bool
     {
-        return false;
+        return $user->isSuperAdmin();
     }
 }
